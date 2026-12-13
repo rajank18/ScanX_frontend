@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import logo from "./assets/logo.png";
 import { Outlet, Link } from "react-router-dom";
 import { Coffee } from "@phosphor-icons/react";
+import { apiFetch } from "@/lib/api";
 import "./globals.css";
 
 function App() {
@@ -12,9 +13,16 @@ function App() {
     };
     window.addEventListener("dragover", preventDefaults);
     window.addEventListener("drop", preventDefaults);
+
+    // Keep Render backend awake every 10 minutes while app tab is open
+    const keepAliveId = setInterval(() => {
+      apiFetch("/health").catch(() => {});
+    }, 10 * 60 * 1000);
+
     return () => {
       window.removeEventListener("dragover", preventDefaults);
       window.removeEventListener("drop", preventDefaults);
+      clearInterval(keepAliveId);
     };
   }, []);
 
