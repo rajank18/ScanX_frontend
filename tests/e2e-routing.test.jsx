@@ -108,16 +108,14 @@ describe('End-to-End Navigation & Routing', () => {
     });
   });
 
-  it('toggles mobile menu button and navigates to Viewer', async () => {
+  it('renders Buy me a coffee button in navbar and navigates from Home to Viewer', async () => {
     renderFullApp('/');
-    const menuButton = screen.getByRole('button', { name: /toggle menu/i });
-    expect(menuButton).toBeInTheDocument();
+    const bmcButton = screen.getByRole('link', { name: /buy me a coffee/i });
+    expect(bmcButton).toBeInTheDocument();
+    expect(bmcButton).toHaveAttribute('href', 'https://www.buymeacoffee.com/rajank18');
 
-    fireEvent.click(menuButton);
-
-    // Dropdown is open, click Viewer
     const viewerLinks = screen.getAllByRole('link', { name: /viewer/i });
-    fireEvent.click(viewerLinks[viewerLinks.length - 1]);
+    fireEvent.click(viewerLinks[0]);
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 2, name: /^ultimate document viewer$/i })).toBeInTheDocument();
