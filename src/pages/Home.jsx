@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   ShareNetwork,
   Eraser,
+  Scissors,
 } from "@phosphor-icons/react";
 import PageInfoSection from "@/components/PageInfoSection";
 import MicroSlats from "@/components/ui/MicroSlats";
@@ -144,6 +145,12 @@ export default function Home() {
             title="Metadata & AI Stripper"
             subtitle="Purge EXIF, GPS & AI tags"
             icon={<Eraser size={32} weight="duotone" className="text-white" />}
+          />
+          <FeatureCard
+            to="/remove-pages"
+            title="Remove PDF Pages"
+            subtitle="Delete & reorder pages"
+            icon={<Scissors size={32} weight="duotone" className="text-white" />}
           />
         </div>
 

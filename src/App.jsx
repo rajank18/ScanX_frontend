@@ -55,6 +55,7 @@ function App() {
             <Link className="hover:text-white" to="/scan">Doc Enhancer</Link>
             <Link className="hover:text-white" to="/compress">Compressor</Link>
             <Link className="hover:text-white" to="/merge-pdf">Merge PDFs</Link>
+            <Link className="hover:text-white" to="/remove-pages">Remove Pages</Link>
             <Link className="hover:text-white" to="/viewer">Viewer</Link>
           </nav>
 
@@ -69,6 +70,7 @@ function App() {
                 <Link className="hover:text-white py-1" to="/colab-to-pdf" onClick={() => setIsMenuOpen(false)}>Colab to PDF</Link>
                 <Link className="hover:text-white py-1" to="/scan" onClick={() => setIsMenuOpen(false)}>Doc Enhancer</Link>
                 <Link className="hover:text-white py-1" to="/merge-pdf" onClick={() => setIsMenuOpen(false)}>Merge PDFs</Link>
+                <Link className="hover:text-white py-1" to="/remove-pages" onClick={() => setIsMenuOpen(false)}>Remove PDF Pages</Link>
                 <Link className="hover:text-white py-1" to="/viewer" onClick={() => setIsMenuOpen(false)}>Viewer</Link>
                 <Link className="hover:text-white py-1" to="/convertor" onClick={() => setIsMenuOpen(false)}>Convertors</Link>
               </nav>

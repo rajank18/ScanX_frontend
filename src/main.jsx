@@ -23,6 +23,7 @@ import ColabToPdf from './pages/convertor/ColabToPdf.jsx'
 import Redact from './pages/Redact.jsx'
 import FileShare from './pages/FileShare.jsx'
 import MetadataRemover from './pages/MetadataRemover.jsx'
+import RemovePdfPages from './pages/RemovePdfPages.jsx'
 
 const router = createBrowserRouter([
   {
@@ -43,6 +44,7 @@ const router = createBrowserRouter([
       { path: 'share', element: <FileShare /> },
       { path: 'share/:shareId', element: <FileShare /> },
       { path: 'metadata-remover', element: <MetadataRemover /> },
+      { path: 'remove-pages', element: <RemovePdfPages /> },
       { path: 'convertor/image-to-pdf', element: <ImageToPdf /> },
       { path: 'convertor/word-to-pdf', element: <WordToPdf /> },
       { path: 'convertor/pdf-to-word', element: <PdfToWord /> },
