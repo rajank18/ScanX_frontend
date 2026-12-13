@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import logo from "./assets/logo.png";
 import { Outlet, Link } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
 function App() {
@@ -86,6 +87,7 @@ function App() {
       <footer className="border-t border-white/10 text-center text-xs text-white/50 py-4 z-1000">
         <div className="container-narrow font-extrabold">Made By <a href="https://github.com/rajank18">RAJAN❤︎</a></div>
       </footer>
+      <Analytics />
     </div>
   );
 }
