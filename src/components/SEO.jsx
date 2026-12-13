@@ -9,7 +9,12 @@ export default function SEO({
   ogType = "website"
 }) {
   const baseUrl = "https://goscanx.vercel.app";
-  const fullTitle = title ? `${title} | ScanX Toolkit` : "ScanX Toolkit - Free Online PDF & Image Converter, OCR Scanner & Compression Tool";
+  const defaultTitle = "ScanX — Fast & Private PDF, Image & Document Toolkit";
+  const fullTitle = title
+    ? title.startsWith("ScanX")
+      ? title
+      : `${title} | ScanX`
+    : defaultTitle;
   const fullCanonical = canonical ? `${baseUrl}${canonical}` : baseUrl;
   
   return (

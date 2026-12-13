@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import logo from "./assets/logo.png";
 import { Outlet, Link } from "react-router-dom";
+import { Coffee } from "@phosphor-icons/react";
 import "./globals.css";
 
 function App() {
@@ -33,15 +34,10 @@ function App() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Buy me a coffee"
-            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm transition-transform hover:scale-105 active:scale-95 shadow-md"
-            style={{
-              backgroundColor: "#00c717",
-              color: "#000000",
-              border: "2px solid #000000",
-              fontFamily: "Lato, sans-serif",
-            }}
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-white/15 hover:border-emerald-500/50 hover:shadow-emerald-500/20 shadow-lg text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+            style={{ backgroundColor: "#000000" }}
           >
-            <span aria-hidden="true">☕</span>
+            <Coffee size={18} weight="duotone" className="text-emerald-400 shrink-0" />
             <span>Buy me a coffee</span>
           </a>
         </div>

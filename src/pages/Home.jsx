@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import SEO from "@/components/SEO";
+import { apiFetch } from "@/lib/api";
 import {
   ArrowsLeftRight,
   MagicWand,
@@ -42,12 +44,17 @@ function FeatureCard({ to, title, subtitle, icon }) {
 }
 
 export default function Home() {
+  useEffect(() => {
+    // Silently wake up Render backend on homepage visit to reduce cold-start latency
+    apiFetch("/health").catch(() => {});
+  }, []);
+
   return (
     <>
       <SEO
-        title="Free Online PDF & Image Converter, OCR Scanner & Compression Tool"
-        description="ScanX Toolkit offers free online tools for OCR scanning, PDF conversion, image compression, and file merging. Convert images to PDF, compress files, merge PDFs, and more - all in your browser!"
-        keywords="scanx, scanx toolkit, pdf converter, image to pdf, ocr scanner, pdf compression, merge pdf, image compressor, word to pdf, pdf to word, online pdf tools"
+        title="ScanX — Fast & Private PDF, Image & Document Toolkit"
+        description="ScanX offers fast, private tools for PDF conversion, page removal, OCR scanning, PII redaction, compression, and direct file sharing."
+        keywords="scanx, pdf converter, remove pdf pages, ocr scanner, pii redactor, pdf compression, merge pdf, metadata remover"
         canonical="/"
       />
 
