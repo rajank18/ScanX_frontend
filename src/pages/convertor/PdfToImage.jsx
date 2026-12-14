@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
 import PageInfoSection from "@/components/PageInfoSection";
+import JSZip from "jszip";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pdfWorker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
@@ -141,18 +143,38 @@ export default function PdfToImage() {
 
         {imageUrls.length > 0 && (
           <div className="mt-6">
-            <p className="text-white/70 mb-4 text-sm font-medium">Converted to {imageUrls.length} image(s)</p>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
+              <p className="text-white/70 text-sm font-medium">Converted to {imageUrls.length} image(s)</p>
+              <ShareViaLinkButton
+                label="Share All as ZIP"
+                filename={`${file?.name ? file.name.replace(/\.pdf$/i, "") : "pdf"}-images.zip`}
+                getFile={async () => {
+                  const zip = new JSZip();
+                  await Promise.all(
+                    imageUrls.map(async (u, idx) => {
+                      const res = await fetch(u);
+                      const blob = await res.blob();
+                      zip.file(`page-${idx + 1}.png`, blob);
+                    })
+                  );
+                  return zip.generateAsync({ type: "blob" });
+                }}
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {imageUrls.map((url, idx) => (
-                <div key={idx} className="flex flex-col items-center p-3 rounded-xl bg-white/5 border border-white/10">
-                  <img src={url} alt={`Page ${idx + 1}`} className="w-full max-h-48 object-contain rounded-lg mb-2" />
-                  <a
-                    href={url}
-                    download={`page-${idx + 1}.png`}
-                    className="px-4 py-1.5 bg-emerald-600 text-xs text-white font-medium rounded-lg hover:bg-emerald-500 transition shadow"
-                  >
-                    Download Page {idx + 1}
-                  </a>
+                <div key={idx} className="flex flex-col items-center p-3 rounded-xl bg-white/5 border border-white/10 gap-2">
+                  <img src={url} alt={`Page ${idx + 1}`} className="w-full max-h-48 object-contain rounded-lg" />
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <a
+                      href={url}
+                      download={`page-${idx + 1}.png`}
+                      className="px-4 py-1.5 bg-emerald-600 text-xs text-white font-medium rounded-lg hover:bg-emerald-500 transition shadow"
+                    >
+                      Download Page {idx + 1}
+                    </a>
+                    <ShareViaLinkButton url={url} filename={`page-${idx + 1}.png`} label="Share" />
+                  </div>
                 </div>
               ))}
             </div>

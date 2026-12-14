@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ImageUpload from "../../components/ImageUpload";
 import SEO from "@/components/SEO";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 import {
   DndContext,
   closestCenter,
@@ -202,15 +203,18 @@ export default function ImageToPdf() {
         )}
         {errorMessage && <p className="mt-2 text-sm text-red-400">{errorMessage}</p>}
         {pdfBlobUrl && (
-          <div className="flex flex-col items-center p-4 mt-6">
-            <h2 className="text-lg font-semibold mb-2">PDF Ready</h2>
-            <a
-              href={pdfBlobUrl}
-              download="converted.pdf"
-              className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-500 transition font-semibold shadow-md inline-block text-sm sm:text-base"
-            >
-              Download PDF
-            </a>
+          <div className="flex flex-col items-center p-4 mt-6 gap-3">
+            <h2 className="text-lg font-semibold">PDF Ready</h2>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={pdfBlobUrl}
+                download="converted.pdf"
+                className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-500 transition font-semibold shadow-md inline-block text-sm sm:text-base"
+              >
+                Download PDF
+              </a>
+              <ShareViaLinkButton url={pdfBlobUrl} filename="converted.pdf" />
+            </div>
           </div>
         )}
       </div>

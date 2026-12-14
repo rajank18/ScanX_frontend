@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
 import PageInfoSection from "@/components/PageInfoSection";
 import { apiFetch, buildApiUrl } from "@/lib/api";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 import {
   ShieldCheck,
   EyeSlash,
@@ -304,7 +305,7 @@ export default function Redact() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-2">
               <a
                 href={buildApiUrl(result.downloadUrl)}
                 onClick={handleDownload}
@@ -314,6 +315,10 @@ export default function Redact() {
                 <DownloadSimple size={18} weight="bold" />
                 <span>Download Redacted File</span>
               </a>
+              <ShareViaLinkButton
+                url={buildApiUrl(result.downloadUrl)}
+                filename={result.filename || "redacted-file"}
+              />
               <button
                 onClick={reset}
                 className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-medium transition cursor-pointer"

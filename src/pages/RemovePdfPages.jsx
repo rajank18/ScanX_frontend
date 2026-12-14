@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
 import PageInfoSection from "@/components/PageInfoSection";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 import { PDFDocument } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pdfWorker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
@@ -298,6 +299,19 @@ export default function RemovePdfPages() {
     setError("");
   };
 
+  const buildEditedPdfBlob = async () => {
+    if (!pdfBytes || pages.length === 0) {
+      throw new Error("At least 1 page must remain to share a PDF.");
+    }
+    const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+    const newDoc = await PDFDocument.create();
+    const indices = pages.map((p) => p.originalIndex);
+    const copiedPages = await newDoc.copyPages(srcDoc, indices);
+    copiedPages.forEach((copied) => newDoc.addPage(copied));
+    const outBytes = await newDoc.save();
+    return new Blob([outBytes], { type: "application/pdf" });
+  };
+
   const handleDownloadEditedPdf = async () => {
     if (!pdfBytes || pages.length === 0) {
       setError("At least 1 page must remain to download a PDF.");
@@ -481,6 +495,13 @@ export default function RemovePdfPages() {
                     </>
                   )}
                 </button>
+
+                {pages.length > 0 && (
+                  <ShareViaLinkButton
+                    getFile={buildEditedPdfBlob}
+                    filename={`${file?.name ? file.name.replace(/\.pdf$/i, "") : "document"}-edited.pdf`}
+                  />
+                )}
               </div>
             </div>
 

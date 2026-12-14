@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import { apiFetch } from "@/lib/api";
 import PageInfoSection from "@/components/PageInfoSection";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function ColabToPdf() {
   const [activeTab, setActiveTab] = useState("link"); // "link" | "upload"
@@ -213,7 +214,7 @@ export default function ColabToPdf() {
               </p>
               <p className="text-xs text-white/60 mt-0.5">{pdfFilename}</p>
             </div>
-            <div className="flex gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto items-center">
               <a
                 href={pdfBlobUrl}
                 target="_blank"
@@ -229,6 +230,7 @@ export default function ColabToPdf() {
               >
                 Download PDF
               </a>
+              <ShareViaLinkButton url={pdfBlobUrl} filename={pdfFilename} />
             </div>
           </div>
         )}

@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import JSZip from "jszip";
 import SEO from "@/components/SEO";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
 import PageInfoSection from "@/components/PageInfoSection";
+import QrCodeCard from "@/components/QrCodeCard";
 import { apiFetch, buildApiUrl } from "@/lib/api";
 import {
   ShareNetwork,
@@ -11,22 +13,25 @@ import {
   Check,
   Copy,
   Clock,
-  File,
+  File as FileIcon,
   WarningCircle,
   SpinnerGap,
   Sparkle,
+  QrCode,
+  X,
 } from "@phosphor-icons/react";
 
 export default function FileShare() {
   const { shareId } = useParams();
 
   // Uploader State
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [expiryHours, setExpiryHours] = useState(24);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [shareData, setShareData] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [error, setError] = useState(null);
 
   // Recipient / Download State (when visited via /share/:shareId)
@@ -78,27 +83,63 @@ export default function FileShare() {
     };
   }, [shareId]);
 
-  const handleFileSelect = (selectedFile) => {
+  const MAX_SHARE_BYTES = 100 * 1024 * 1024;
+
+  const handleFileSelect = (selected) => {
     setError(null);
-    if (!selectedFile) return;
-    if (selectedFile.size > 100 * 1024 * 1024) {
-      setError("File exceeds 100MB limit. Please select a smaller file.");
-      return;
-    }
-    setFile(selectedFile);
+    const incoming = Array.isArray(selected) ? selected : selected ? [selected] : [];
+    if (incoming.length === 0) return;
+
+    setFiles((prev) => {
+      const merged = [...prev];
+      for (const f of incoming) {
+        const exists = merged.some(
+          (item) => item.name === f.name && item.size === f.size && item.lastModified === f.lastModified
+        );
+        if (!exists) merged.push(f);
+      }
+      const totalSize = merged.reduce((sum, item) => sum + item.size, 0);
+      if (totalSize > MAX_SHARE_BYTES) {
+        setError("Total size exceeds 100MB limit. Please remove some files or select smaller ones.");
+        return prev;
+      }
+      return merged;
+    });
+  };
+
+  const handleRemoveFile = (index) => {
+    setError(null);
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleUpload = async () => {
-    if (!file) return;
+    if (files.length === 0) return;
     setIsUploading(true);
     setError(null);
     setUploadProgress(10);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("expiryHours", expiryHours);
+    let fileToUpload = files[0];
 
     try {
+      if (files.length > 1) {
+        setUploadProgress(25);
+        const zip = new JSZip();
+        files.forEach((item) => {
+          zip.file(item.name, item);
+        });
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        if (zipBlob.size > MAX_SHARE_BYTES) {
+          throw new Error("Combined archive exceeds 100MB limit.");
+        }
+        fileToUpload = new window.File([zipBlob], `scanx-shared-${Date.now()}.zip`, {
+          type: "application/zip",
+        });
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileToUpload);
+      formData.append("expiryHours", expiryHours);
+
       setUploadProgress(50);
       const res = await apiFetch("/share/upload", {
         method: "POST",
@@ -112,6 +153,7 @@ export default function FileShare() {
 
       setUploadProgress(100);
       setShareData(data);
+      setShowQr(false);
     } catch (err) {
       setError(err.message || "An error occurred while uploading file.");
     } finally {
@@ -148,8 +190,9 @@ export default function FileShare() {
   };
 
   const resetUploader = () => {
-    setFile(null);
+    setFiles([]);
     setShareData(null);
+    setShowQr(false);
     setError(null);
     setUploadProgress(0);
   };
@@ -268,27 +311,60 @@ export default function FileShare() {
           <div className="space-y-6">
             <UnifiedDropzone
               id="fileshare-dropzone"
-              title="Drag & Drop Any File up to 100MB"
-              subtitle="Supports all formats: PDF, ZIP, DOCX, Images, Video, Audio"
+              multiple={true}
+              title="Drag & Drop Files up to 100MB"
+              subtitle="Select one or multiple files (PDF, ZIP, DOCX, Images, Video, Audio)"
               iconType="upload"
               onFileSelect={handleFileSelect}
             />
 
-            {file && (
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-3 truncate">
-                  <File size={28} className="text-emerald-400 shrink-0" weight="duotone" />
-                  <div className="truncate">
-                    <p className="text-sm font-medium text-white truncate">{file.name}</p>
-                    <p className="text-xs text-white/50">{(file.size / (1024 * 1024)).toFixed(2)} MB / 100 MB</p>
+            {files.length > 0 && (
+              <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                <div className="flex items-center justify-between text-xs text-white/70">
+                  <span>
+                    {files.length} {files.length === 1 ? "file" : "files"} selected
+                    {files.length > 1 ? " (will be bundled into a .zip)" : ""}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-white/50">
+                      {(files.reduce((sum, f) => sum + f.size, 0) / (1024 * 1024)).toFixed(2)} MB / 100 MB
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetUploader}
+                      className="text-xs text-white/60 hover:text-white px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition cursor-pointer"
+                    >
+                      Clear All
+                    </button>
                   </div>
                 </div>
-                <button
-                  onClick={resetUploader}
-                  className="text-xs text-white/60 hover:text-white px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition cursor-pointer"
-                >
-                  Change
-                </button>
+
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {files.map((item, index) => (
+                    <div
+                      key={`${item.name}-${item.size}-${item.lastModified}-${index}`}
+                      className="p-2.5 rounded-lg bg-black/50 border border-white/10 flex items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FileIcon size={22} className="text-emerald-400 shrink-0" weight="duotone" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-white truncate">{item.name}</p>
+                          <p className="text-[11px] text-white/50">
+                            {(item.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFile(index)}
+                        aria-label={`Remove ${item.name}`}
+                        className="p-1.5 rounded-lg text-white/50 hover:text-red-300 hover:bg-red-500/10 transition cursor-pointer shrink-0"
+                      >
+                        <X size={15} weight="bold" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -329,7 +405,7 @@ export default function FileShare() {
 
             <button
               onClick={handleUpload}
-              disabled={!file || isUploading}
+              disabled={files.length === 0 || isUploading}
               className="w-full py-3.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer"
             >
               {isUploading ? (
@@ -359,21 +435,34 @@ export default function FileShare() {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
               <input
                 type="text"
                 readOnly
                 value={fullShareUrl}
                 className="w-full bg-transparent text-emerald-300 text-xs font-mono truncate focus:outline-none"
               />
-              <button
-                onClick={handleCopyLink}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold transition cursor-pointer"
-              >
-                {copied ? <Check size={14} weight="bold" /> : <Copy size={14} weight="bold" />}
-                <span>{copied ? "Copied!" : "Copy Link"}</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold transition cursor-pointer"
+                >
+                  {copied ? <Check size={14} weight="bold" /> : <Copy size={14} weight="bold" />}
+                  <span>{copied ? "Copied!" : "Copy Link"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowQr((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  <QrCode size={14} weight="duotone" className="text-emerald-400" />
+                  <span>{showQr ? "Hide QR" : "Create QR Code"}</span>
+                </button>
+              </div>
             </div>
+
+            {showQr && <QrCodeCard url={fullShareUrl} />}
 
             <div className="flex items-center justify-center gap-4 text-xs text-white/50">
               <span>Size: {(shareData.size / (1024 * 1024)).toFixed(2)} MB</span>

@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import PageInfoSection from "@/components/PageInfoSection";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
 import { apiFetch } from "@/lib/api";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 import { compressAccurately } from "image-conversion";
 
 export default function Compressor() {
@@ -426,8 +427,8 @@ export default function Compressor() {
                   </div>
                 )}
 
-                {/* Download and Re-compress Buttons */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                {/* Download, Share, and Re-compress Buttons */}
+                <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
                   <a
                     href={compressedBlobUrl}
                     download={getDownloadFilename()}
@@ -435,6 +436,7 @@ export default function Compressor() {
                   >
                     <span>⬇️ Download Compressed {fileType === "pdf" ? "PDF" : "Image"}</span>
                   </a>
+                  <ShareViaLinkButton url={compressedBlobUrl} filename={getDownloadFilename()} />
                   <button
                     type="button"
                     onClick={handleReset}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import SEO from "@/components/SEO";
 import { apiFetch } from "@/lib/api";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function PdfToExcel() {
   const [file, setFile] = useState(null);
@@ -101,7 +102,7 @@ export default function PdfToExcel() {
         </button>
 
         {xlsxBlobUrl && (
-          <div className="flex flex-col items-center mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
             <a
               href={xlsxBlobUrl}
               download="converted.xlsx"
@@ -109,6 +110,7 @@ export default function PdfToExcel() {
             >
               Download Excel
             </a>
+            <ShareViaLinkButton url={xlsxBlobUrl} filename="converted.xlsx" />
           </div>
         )}
 

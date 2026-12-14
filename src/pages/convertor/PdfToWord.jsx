@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import { apiFetch } from "@/lib/api";
 import PageInfoSection from "@/components/PageInfoSection";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function PdfToWord() {
   const [file, setFile] = useState(null);
@@ -102,7 +103,7 @@ export default function PdfToWord() {
         </button>
 
         {docxBlobUrl && (
-          <div className="flex flex-col items-center mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
             <a
               href={docxBlobUrl}
               download="converted.docx"
@@ -110,6 +111,7 @@ export default function PdfToWord() {
             >
               Download Word
             </a>
+            <ShareViaLinkButton url={docxBlobUrl} filename="converted.docx" />
           </div>
         )}
 

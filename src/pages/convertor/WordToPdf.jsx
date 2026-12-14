@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import { apiFetch } from "@/lib/api";
 import PageInfoSection from "@/components/PageInfoSection";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function WordToPdf() {
   const [file, setFile] = useState(null);
@@ -102,7 +103,7 @@ export default function WordToPdf() {
         </button>
 
         {pdfBlobUrl && (
-          <div className="flex flex-col items-center mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
             <a
               href={pdfBlobUrl}
               download="converted.pdf"
@@ -110,6 +111,7 @@ export default function WordToPdf() {
             >
               Download PDF
             </a>
+            <ShareViaLinkButton url={pdfBlobUrl} filename="converted.pdf" />
           </div>
         )}
 

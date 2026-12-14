@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 // Native conversion: Decodes image file directly and draws to canvas
 async function convertImageBlob(file, outputMimeType) {
@@ -145,7 +146,7 @@ export default function JpgToPng() {
         </button>
 
         {pngBlobUrl && (
-          <div className="flex flex-col items-center mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
             <a
               href={pngBlobUrl}
               download={`${image?.name ? image.name.replace(/\.[^/.]+$/, "") : "converted"}.png`}
@@ -153,6 +154,10 @@ export default function JpgToPng() {
             >
               Download PNG
             </a>
+            <ShareViaLinkButton
+              url={pngBlobUrl}
+              filename={`${image?.name ? image.name.replace(/\.[^/.]+$/, "") : "converted"}.png`}
+            />
           </div>
         )}
 

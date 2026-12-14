@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 // Native conversion: Decodes image directly and handles white background for PNG transparency
 async function convertImageBlob(file, outputMimeType, quality = 0.9) {
@@ -151,7 +152,7 @@ export default function PngToJpg() {
         </button>
 
         {jpgBlobUrl && (
-          <div className="flex flex-col items-center mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
             <a
               href={jpgBlobUrl}
               download={`${image?.name ? image.name.replace(/\.[^/.]+$/, "") : "converted"}.jpg`}
@@ -159,6 +160,10 @@ export default function PngToJpg() {
             >
               Download JPG
             </a>
+            <ShareViaLinkButton
+              url={jpgBlobUrl}
+              filename={`${image?.name ? image.name.replace(/\.[^/.]+$/, "") : "converted"}.jpg`}
+            />
           </div>
         )}
 

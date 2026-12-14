@@ -17,6 +17,7 @@ import { CSS } from '@dnd-kit/utilities';
 import SEO from "@/components/SEO";
 import PageInfoSection from "@/components/PageInfoSection";
 import { apiFetch } from "@/lib/api";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function PdfMerge() {
   const [pdfFiles, setPdfFiles] = useState([]);
@@ -219,13 +220,16 @@ export default function PdfMerge() {
         )}
         {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
         {mergedPdfUrl && (
-          <a
-            href={mergedPdfUrl}
-            download="merged.pdf"
-            className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-500 mt-4 inline-block shadow-md transition"
-          >
-            Download Merged PDF
-          </a>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={mergedPdfUrl}
+              download="merged.pdf"
+              className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-500 inline-block shadow-md transition"
+            >
+              Download Merged PDF
+            </a>
+            <ShareViaLinkButton url={mergedPdfUrl} filename="merged.pdf" />
+          </div>
         )}
       </div>
       <PageInfoSection

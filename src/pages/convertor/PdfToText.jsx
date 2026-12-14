@@ -3,6 +3,7 @@ import SEO from "@/components/SEO";
 import { apiFetch } from "@/lib/api";
 import PageInfoSection from "@/components/PageInfoSection";
 import UnifiedDropzone from "@/components/ui/UnifiedDropzone";
+import ShareViaLinkButton from "@/components/ShareViaLinkButton";
 
 export default function PdfToText() {
   const [file, setFile] = useState(null);
@@ -114,12 +115,18 @@ export default function PdfToText() {
               readOnly
               className="w-full h-48 p-3 bg-black/60 border border-white/20 rounded-xl text-white/90 resize-none focus:outline-none text-sm font-mono"
             />
-            <button
-              onClick={handleDownload}
-              className="w-full mt-3 py-2.5 px-4 bg-emerald-600 text-white rounded-xl hover:bg-emerald-500 transition font-semibold shadow-md text-sm sm:text-base"
-            >
-              Download as TXT
-            </button>
+            <div className="mt-3 flex flex-col sm:flex-row items-center gap-3">
+              <button
+                onClick={handleDownload}
+                className="w-full sm:flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-xl hover:bg-emerald-500 transition font-semibold shadow-md text-sm sm:text-base"
+              >
+                Download as TXT
+              </button>
+              <ShareViaLinkButton
+                text={textContent}
+                filename={`${file?.name ? file.name.replace(/\.pdf$/i, "") : "extracted"}-text.txt`}
+              />
+            </div>
           </div>
         )}
 

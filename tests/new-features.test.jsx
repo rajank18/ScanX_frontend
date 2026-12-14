@@ -6,6 +6,8 @@ import Redact from '../src/pages/Redact';
 import FileShare from '../src/pages/FileShare';
 import MetadataRemover from '../src/pages/MetadataRemover';
 import Home from '../src/pages/Home';
+import ShareViaLinkButton from '../src/components/ShareViaLinkButton';
+import * as apiModule from '../src/lib/api';
 
 describe('New Distinct Features Suite', () => {
   describe('Smart PII Redactor Page', () => {
@@ -63,6 +65,81 @@ describe('New Distinct Features Suite', () => {
       const generateBtn = screen.getByRole('button', { name: /generate instant share link/i });
       expect(generateBtn).toBeInTheDocument();
       expect(generateBtn).not.toBeDisabled();
+    });
+
+    it('supports selecting multiple files at once and removing individual files', () => {
+      renderWithProviders(<FileShare />);
+      const fileInput = document.getElementById('fileshare-dropzone');
+      expect(fileInput).toHaveAttribute('multiple');
+
+      const fileA = new File(['aaa'], 'doc1.pdf', { type: 'application/pdf' });
+      const fileB = new File(['bbb'], 'photo.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [fileA, fileB] } });
+
+      expect(screen.getByText('doc1.pdf')).toBeInTheDocument();
+      expect(screen.getByText('photo.png')).toBeInTheDocument();
+      expect(screen.getByText(/2 files selected/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /remove doc1\.pdf/i }));
+      expect(screen.queryByText('doc1.pdf')).not.toBeInTheDocument();
+      expect(screen.getByText('photo.png')).toBeInTheDocument();
+    });
+
+    it('creates a QR code when Create QR Code is clicked after link generation', async () => {
+      const apiSpy = vi.spyOn(apiModule, 'apiFetch').mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          shareId: 'abc123',
+          originalName: 'sample.pdf',
+          size: 1024,
+          expiresAt: new Date(Date.now() + 86400000).toISOString(),
+          downloadUrl: '/share/download/abc123',
+        }),
+      });
+
+      renderWithProviders(<FileShare />);
+      const fileInput = document.getElementById('fileshare-dropzone');
+      const testFile = new File(['pdf'], 'sample.pdf', { type: 'application/pdf' });
+      fireEvent.change(fileInput, { target: { files: [testFile] } });
+
+      fireEvent.click(screen.getByRole('button', { name: /generate instant share link/i }));
+
+      const qrBtn = await screen.findByRole('button', { name: /create qr code/i });
+      fireEvent.click(qrBtn);
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/share link qr code/i)).toBeInTheDocument();
+      });
+
+      apiSpy.mockRestore();
+    });
+  });
+
+  describe('ShareViaLinkButton Component', () => {
+    it('uploads output directly and displays share link with QR toggle', async () => {
+      const apiSpy = vi.spyOn(apiModule, 'apiFetch').mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          shareId: 'xyz789',
+          originalName: 'output.txt',
+          size: 12,
+          expiresAt: new Date(Date.now() + 86400000).toISOString(),
+          downloadUrl: '/share/download/xyz789',
+        }),
+      });
+
+      renderWithProviders(<ShareViaLinkButton text="hello world" filename="output.txt" />);
+      fireEvent.click(screen.getByRole('button', { name: /share via link/i }));
+
+      const input = await screen.findByDisplayValue(/\/share\/xyz789$/);
+      expect(input).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /^qr$/i }));
+      await waitFor(() => {
+        expect(screen.getByLabelText(/share link qr code/i)).toBeInTheDocument();
+      });
+
+      apiSpy.mockRestore();
     });
   });
 
