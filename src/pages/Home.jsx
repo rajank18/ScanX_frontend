@@ -17,6 +17,7 @@ import {
   FilePdf,
   Image as ImageIcon,
   SquaresFour,
+  LockKey,
 } from "@phosphor-icons/react";
 import PageInfoSection from "@/components/PageInfoSection";
 import MicroSlats from "@/components/ui/MicroSlats";
@@ -89,6 +90,12 @@ const TOOL_GROUPS = [
         title: "PII Redactor",
         subtitle: "Mask Aadhaar, PAN & PII",
         icon: <ShieldCheck size={24} weight="duotone" className="text-white" />,
+      },
+      {
+        to: "/pdf-lock",
+        title: "Lock / Unlock PDF",
+        subtitle: "Encrypt or decrypt PDFs",
+        icon: <LockKey size={24} weight="duotone" className="text-white" />,
       },
     ],
   },

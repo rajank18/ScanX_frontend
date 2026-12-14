@@ -7,6 +7,7 @@ import FileShare from '../src/pages/FileShare';
 import MetadataRemover from '../src/pages/MetadataRemover';
 import Home from '../src/pages/Home';
 import ShareViaLinkButton from '../src/components/ShareViaLinkButton';
+import PdfLockUnlock from '../src/pages/PdfLockUnlock';
 import * as apiModule from '../src/lib/api';
 
 describe('New Distinct Features Suite', () => {
@@ -173,6 +174,28 @@ describe('New Distinct Features Suite', () => {
       expect(screen.getByRole('link', { name: /pii redactor/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /file sharer/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /metadata & ai stripper/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /lock \/ unlock pdf/i })).toBeInTheDocument();
+    });
+  });
+
+  describe('PDF Lock & Unlock Page', () => {
+    it('switches between Lock and Unlock modes and validates matching passwords', async () => {
+      renderWithProviders(<PdfLockUnlock />);
+      expect(screen.getByRole('heading', { level: 1, name: /pdf password lock & unlock/i })).toBeInTheDocument();
+
+      const fileInput = document.getElementById('pdf-security-dropzone');
+      const pdfFile = new File(['%PDF-1.4'], 'secret.pdf', { type: 'application/pdf' });
+      fireEvent.change(fileInput, { target: { files: [pdfFile] } });
+
+      fireEvent.change(screen.getByLabelText(/set pdf password/i), { target: { value: 'pass1' } });
+      fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'pass2' } });
+      fireEvent.click(screen.getByRole('button', { name: /lock pdf with password/i }));
+
+      expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /^unlock pdf$/i }));
+      expect(screen.getByLabelText(/current pdf password/i)).toBeInTheDocument();
+      expect(screen.queryByLabelText(/confirm password/i)).not.toBeInTheDocument();
     });
   });
 });

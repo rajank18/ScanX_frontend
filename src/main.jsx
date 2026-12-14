@@ -24,6 +24,7 @@ import Redact from './pages/Redact.jsx'
 import FileShare from './pages/FileShare.jsx'
 import MetadataRemover from './pages/MetadataRemover.jsx'
 import RemovePdfPages from './pages/RemovePdfPages.jsx'
+import PdfLockUnlock from './pages/PdfLockUnlock.jsx'
 
 const router = createBrowserRouter([
   {
@@ -45,6 +46,8 @@ const router = createBrowserRouter([
       { path: 'share/:shareId', element: <FileShare /> },
       { path: 'metadata-remover', element: <MetadataRemover /> },
       { path: 'remove-pages', element: <RemovePdfPages /> },
+      { path: 'pdf-lock', element: <PdfLockUnlock /> },
+      { path: 'pdf-unlock', element: <PdfLockUnlock /> },
       { path: 'convertor/image-to-pdf', element: <ImageToPdf /> },
       { path: 'convertor/word-to-pdf', element: <WordToPdf /> },
       { path: 'convertor/pdf-to-word', element: <PdfToWord /> },
